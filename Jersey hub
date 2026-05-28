@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portugal FC Jersey — Official Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #d0021b;
+    --dark-red: #8b0000;
+    --teal: #00b3c6;
+    --cream: #f5f0e8;
+    --charcoal: #1a1a1a;
+    --mid: #3a3a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--charcoal);
+    color: var(--cream);
+    overflow-x: hidden;
+  }
+
+  /* ── AUTH OVERLAY ─────────────────────────────── */
+  #auth-overlay {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a0005 50%, #0a0a0a 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .auth-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(208,2,27,0.3);
+    backdrop-filter: blur(20px);
+    padding: 48px 40px;
+    width: 100%; max-width: 420px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  }
+  .auth-box::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, var(--red), var(--teal), var(--red));
+  }
+  .auth-logo {
+    text-align: center; margin-bottom: 32px;
+  }
+  .auth-logo .shield {
+    font-size: 48px; line-height:1;
+  }
+  .auth-logo h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 6px;
+    color: var(--cream);
+    margin-top: 8px;
+  }
+  .auth-logo p {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--teal); margin-top: 4px;
+  }
+  .auth-tabs {
+    display: flex; gap: 0; margin-bottom: 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .auth-tab {
+    flex:1; padding: 10px; text-align: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all .3s;
+  }
+  .auth-tab.active {
+    color: var(--red); border-bottom-color: var(--red);
+  }
+  .auth-form { display: none; flex-direction: column; gap: 14px; }
+  .auth-form.active { display: flex; }
+  .auth-form label {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.5); margin-bottom: -8px;
+  }
+  .auth-form input {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--cream); padding: 12px 16px;
+    font-family: 'Barlow', sans-serif; font-size: 14px;
+    outline: none; transition: border .2s;
+  }
+  .auth-form input:focus { border-color: var(--teal); }
+  .auth-btn {
+    margin-top: 8px; padding: 14px;
+    background: var(--red);
+    color: #fff; font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px; letter-spacing: 4px;
+    border: none; cursor: pointer;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    transition: background .2s, transform .1s;
+  }
+  .auth-btn:hover { background: #ff0a2a; transform: scaleX(1.02); }
+  .auth-msg {
+    font-size: 12px; text-align: center; padding: 8px;
+    color: #ff4d6a; min-height: 20px;
+  }
+  .auth-msg.success { color: var(--teal); }
+
+  /* ── MAIN SITE ─────────────────────────────────── */
+  #main-site { display: none; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 64px;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(208,2,27,0.2);
+  }
+  .nav-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 6px; color: var(--cream);
+  }
+  .nav-brand span { color: var(--red); }
+  .nav-right { display: flex; align-items: center; gap: 20px; }
+  #user-greeting {
+    font-size: 12px; letter-spacing: 2px; color: var(--teal);
+    text-transform: uppercase;
+  }
+  .logout-btn {
+    font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4); background: none; border: 1px solid rgba(255,255,255,0.15);
+    padding: 6px 14px; cursor: pointer; transition: all .2s;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .logout-btn:hover { color: var(--red); border-color: var(--red); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding-top: 64px;
+    background: radial-gradient(ellipse at 70% 50%, rgba(208,2,27,0.12) 0%, transparent 60%),
+                linear-gradient(to bottom, #0a0a0a, #1a0a0a);
+  }
+
+  /* SLIDER */
+  .slider-section {
+    position: relative; overflow: hidden;
+    height: 100vh;
+  }
+  .slides {
+    display: flex; height: 100%;
+    transition: transform 0.7s cubic-bezier(0.77,0,0.18,1);
+  }
+  .slide {
+    min-width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px;
+    background: linear-gradient(135deg, rgba(208,2,27,0.08), transparent);
+  }
+  .slide img {
+    max-height: 80vh; max-width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 30px 60px rgba(208,2,27,0.4));
+    transition: transform 0.5s ease;
+  }
+  .slide img:hover { transform: scale(1.03); }
+
+  .slider-controls {
+    position: absolute; bottom: 32px; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    background: rgba(255,255,255,0.2);
+    clip-path: polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+    cursor: pointer; transition: all .3s;
+  }
+  .dot.active { background: var(--red); transform: scale(1.5); }
+
+  .arrow-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(10,10,10,0.7); border: 1px solid rgba(208,2,27,0.3);
+    color: var(--cream); width: 44px; height: 44px;
+    font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; z-index: 5;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+  .arrow-btn:hover { background: var(--red); border-color: var(--red); }
+  .arrow-btn.prev { left: 12px; }
+  .arrow-btn.next { right: 12px; }
+
+  /* PRODUCT INFO */
+  .product-info {
+    padding: 60px 60px 60px 40px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--teal);
+    border: 1px solid rgba(0,179,198,0.3);
+    padding: 6px 14px;
+    width: fit-content;
+  }
+  .badge::before { content: '●'; font-size: 6px; color: var(--teal); }
+  .product-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 6vw, 82px);
+    line-height: 0.9;
+    color: var(--cream);
+    letter-spacing: 2px;
+  }
+  .product-title span { color: var(--red); display: block; }
+  .product-subtitle {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; letter-spacing: 5px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+  .divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, var(--red), var(--teal));
+  }
+  .product-desc {
+    font-size: 15px; line-height: 1.8; color: rgba(255,255,255,0.6);
+    max-width: 420px;
+  }
+  .features {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .feature {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px; color: rgba(255,255,255,0.55);
+    letter-spacing: 1px;
+  }
+  .feature::before {
+    content: ''; width: 4px; height: 4px;
+    background: var(--red); transform: rotate(45deg); flex-shrink: 0;
+  }
+  .price-row {
+    display: flex; align-items: baseline; gap: 16px;
+  }
+  .price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px; color: var(--cream);
+    letter-spacing: 2px;
+  }
+  .price-tag {
+    font-size: 12px; letter-spacing: 3px; color: var(--teal);
+    text-transform: uppercase;
+  }
+
+  /* SIZE SELECTOR */
+  .size-section { display: flex; flex-direction: column; gap: 10px; }
+  .size-label {
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+  .sizes {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .size-btn {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--cream); font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; letter-spacing: 1px;
+    cursor: pointer; transition: all .2s;
+    clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  }
+  .size-btn:hover, .size-btn.selected {
+    background: var(--red); border-color: var(--red);
+  }
+
+  /* BUY BTN */
+  .buy-btn {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 18px 40px;
+    background: var(--red);
+    border: none; cursor: pointer;
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 6px;
+    color: #fff;
+    position: relative; overflow: hidden;
+    transition: all .3s;
+    max-width: 360px;
+  }
+  .buy-btn::before {
+    content:''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+  .buy-btn:hover::before { transform: translateX(100%); }
+  .buy-btn:hover { background: #ff0a2a; transform: scaleX(1.02); }
+  .buy-icon { font-size: 18px; }
+
+  /* ORDER MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 9998;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #111;
+    border: 1px solid rgba(208,2,27,0.4);
+    padding: 40px; width: 100%; max-width: 480px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+    animation: modalIn .4s ease;
+  }
+  @keyframes modalIn {
+    from { opacity:0; transform: scale(0.9) translateY(20px); }
+    to   { opacity:1; transform: scale(1) translateY(0); }
+  }
+  .modal-box::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--red), var(--teal));
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 18px;
+    background: none; border: none; color: rgba(255,255,255,0.4);
+    font-size: 22px; cursor: pointer; line-height:1;
+    transition: color .2s;
+  }
+  .modal-close:hover { color: var(--red); }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; letter-spacing: 4px; margin-bottom: 6px;
+  }
+  .modal-sub {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--teal); margin-bottom: 24px;
+  }
+  .modal-form { display: flex; flex-direction: column; gap: 14px; }
+  .modal-form label {
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4); margin-bottom: -8px;
+  }
+  .modal-form input, .modal-form select, .modal-form textarea {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--cream); padding: 12px 16px;
+    font-family: 'Barlow', sans-serif; font-size: 14px;
+    outline: none; width: 100%; transition: border .2s;
+  }
+  .modal-form select option { background: #111; }
+  .modal-form input:focus, .modal-form select:focus, .modal-form textarea:focus {
+    border-color: var(--teal);
+  }
+  .modal-form textarea { resize: vertical; min-height: 80px; }
+  .modal-submit {
+    padding: 14px;
+    background: var(--red); border: none;
+    color: #fff; font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; letter-spacing: 4px;
+    cursor: pointer;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    transition: background .2s;
+  }
+  .modal-submit:hover { background: #ff0a2a; }
+  .modal-msg { font-size: 13px; text-align: center; color: var(--teal); min-height: 18px; }
+
+  /* SUCCESS SCREEN */
+  #success-screen {
+    display: none; flex-direction: column; align-items: center;
+    gap: 16px; text-align: center;
+  }
+  .success-icon { font-size: 56px; animation: pop .5s ease; }
+  @keyframes pop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  .success-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 4px;
+  }
+  .success-sub { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+  /* SCROLL SECTION */
+  .specs-section {
+    padding: 80px 60px;
+    background: linear-gradient(to bottom, #0a0a0a, #111);
+    border-top: 1px solid rgba(208,2,27,0.15);
+  }
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 6px; text-transform: uppercase;
+    color: var(--teal); margin-bottom: 8px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px; letter-spacing: 3px; margin-bottom: 40px;
+  }
+  .specs-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2px;
+  }
+  .spec-card {
+    background: rgba(255,255,255,0.03);
+    padding: 28px 24px;
+    border-left: 2px solid rgba(208,2,27,0.2);
+    transition: border-color .3s;
+  }
+  .spec-card:hover { border-color: var(--red); }
+  .spec-icon { font-size: 28px; margin-bottom: 12px; }
+  .spec-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--teal); margin-bottom: 6px;
+  }
+  .spec-value { font-size: 15px; color: rgba(255,255,255,0.7); line-height: 1.5; }
+
+  footer {
+    text-align: center; padding: 32px;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.2);
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  footer span { color: var(--red); }
+
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; }
+    .slider-section { height: 60vh; }
+    .product-info { padding: 32px 24px; }
+    .product-title { font-size: 48px; }
+    nav { padding: 0 20px; }
+    .specs-section { padding: 48px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div id="auth-overlay">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="shield">🛡️</div>
+      <h1>PORTUGAL STORE</h1>
+      <p>Official Jersey Shop</p>
+    </div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="switchTab('register')">Create Account</div>
+    </div>
+    <!-- LOGIN -->
+    <div class="auth-form active" id="login-form">
+      <label>Email Address</label>
+      <input type="email" id="login-email" placeholder="you@email.com">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••">
+      <div class="auth-msg" id="login-msg"></div>
+      <button class="auth-btn" onclick="doLogin()">Enter Store</button>
+    </div>
+    <!-- REGISTER -->
+    <div class="auth-form" id="register-form">
+      <label>Full Name</label>
+      <input type="text" id="reg-name" placeholder="Your name">
+      <label>Email Address</label>
+      <input type="email" id="reg-email" placeholder="you@email.com">
+      <label>Password</label>
+      <input type="password" id="reg-pass" placeholder="Min 6 characters">
+      <div class="auth-msg" id="reg-msg"></div>
+      <button class="auth-btn" onclick="doRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN SITE -->
+<div id="main-site">
+
+  <nav>
+    <div class="nav-brand"><span>PT</span> JERSEY STORE</div>
+    <div class="nav-right">
+      <span id="user-greeting"></span>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <!-- SLIDER -->
+    <div class="slider-section">
+      <button class="arrow-btn prev" onclick="prevSlide()">&#8592;</button>
+      <div class="slides" id="slides">
+        <div class="slide"><img src="5500.jpg" alt="Portugal Jersey Full Kit Front"></div>
+        <div class="slide"><img src="5512.jpg" alt="Portugal Jersey Close-up"></div>
+        <div class="slide"><img src="5516.jpg" alt="Portugal Jersey Badge Detail"></div>
+        <div class="slide"><img src="5520.jpg" alt="Portugal Jersey Full Kit Back"></div>
+      </div>
+      <button class="arrow-btn next" onclick="nextSlide()">&#8594;</button>
+      <div class="slider-controls">
+        <div class="dot active" onclick="goSlide(0)"></div>
+        <div class="dot" onclick="goSlide(1)"></div>
+        <div class="dot" onclick="goSlide(2)"></div>
+        <div class="dot" onclick="goSlide(3)"></div>
+      </div>
+    </div>
+
+    <!-- PRODUCT INFO -->
+    <div class="product-info">
+      <div class="badge">New Season 2024</div>
+      <h1 class="product-title">PORTUGAL<span>HOME KIT</span></h1>
+      <p class="product-subtitle">Puma × FPF Official Jersey + Shorts</p>
+      <div class="divider"></div>
+      <p class="product-desc">
+        The official Portugal national team home kit — bold crimson red with wave-pattern jacquard fabric, teal trim accents, and the iconic FPF crest embroidered on the chest.
+      </p>
+      <div class="features">
+        <div class="feature">Includes matching shorts</div>
+        <div class="feature">Embroidered FPF badge</div>
+        <div class="feature">dryCELL moisture management</div>
+        <div class="feature">Teal V-neck & sleeve trim detail</div>
+      </div>
+      <div class="price-row">
+        <div class="price">₹2,499</div>
+        <div class="price-tag">Free Shipping</div>
+      </div>
+      <div class="size-section">
+        <div class="size-label">Select Size</div>
+        <div class="sizes">
+          <button class="size-btn" onclick="selectSize(this)">S</button>
+          <button class="size-btn" onclick="selectSize(this)">M</button>
+          <button class="size-btn selected" onclick="selectSize(this)">L</button>
+          <button class="size-btn" onclick="selectSize(this)">XL</button>
+          <button class="size-btn" onclick="selectSize(this)">XXL</button>
+        </div>
+      </div>
+      <button class="buy-btn" onclick="openOrderModal()">
+        <span class="buy-icon">⚡</span> BUY NOW
+      </button>
+    </div>
+  </section>
+
+  <!-- SPECS -->
+  <section class="specs-section">
+    <p class="section-label">Kit Details</p>
+    <h2 class="section-title">WHAT'S INCLUDED</h2>
+    <div class="specs-grid">
+      <div class="spec-card">
+        <div class="spec-icon">🏅</div>
+        <div class="spec-name">Badge</div>
+        <div class="spec-value">Embroidered FPF crest with full detail</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-icon">👕</div>
+        <div class="spec-name">Fabric</div>
+        <div class="spec-value">Wave-pattern jacquard polyester with dryCELL</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-icon">🩳</div>
+        <div class="spec-name">Includes</div>
+        <div class="spec-value">Full set — jersey + matching red shorts</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-icon">🎨</div>
+        <div class="spec-name">Design</div>
+        <div class="spec-value">Crimson red body, teal trim, Puma logo</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-icon">📦</div>
+        <div class="spec-name">Delivery</div>
+        <div class="spec-value">Free shipping • 3–7 business days</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-icon">↩️</div>
+        <div class="spec-name">Returns</div>
+        <div class="spec-value">7-day easy return policy</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2024 <span>Portugal Jersey Store</span> — All Rights Reserved</footer>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeOrderModal()">✕</button>
+    <div id="order-form-section">
+      <h2 class="modal-title">Place Order</h2>
+      <p class="modal-sub">Complete your purchase</p>
+      <div class="modal-form">
+        <label>Full Name</label>
+        <input type="text" id="order-name" placeholder="Your full name">
+        <label>Phone Number</label>
+        <input type="tel" id="order-phone" placeholder="+91 XXXXX XXXXX">
+        <label>Delivery Address</label>
+        <textarea id="order-address" placeholder="Street, City, State, PIN Code"></textarea>
+        <label>Size</label>
+        <select id="order-size">
+          <option value="S">S</option>
+          <option value="M">M</option>
+          <option value="L" selected>L</option>
+          <option value="XL">XL</option>
+          <option value="XXL">XXL</option>
+        </select>
+        <div class="modal-msg" id="modal-msg"></div>
+        <button class="modal-submit" onclick="placeOrder()">Confirm Order — ₹2,499</button>
+      </div>
+    </div>
+    <div id="success-screen">
+      <div class="success-icon">✅</div>
+      <div class="success-title">ORDER PLACED!</div>
+      <p class="success-sub">
+        Thank you! Your Portugal jersey order has been received.<br>
+        We'll contact you on WhatsApp/phone to confirm delivery.<br><br>
+        <strong>Expected delivery: 3–7 business days</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STORAGE ───────────────────────────────────────────
+const USERS_KEY = 'pt_store_users';
+const SESSION_KEY = 'pt_store_session';
+
+function getUsers() { return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }
+function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+function getSession() { return localStorage.getItem(SESSION_KEY); }
+function setSession(email) { localStorage.setItem(SESSION_KEY, email); }
+function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+// ── INIT ──────────────────────────────────────────────
+window.onload = () => {
+  const s = getSession();
+  if (s) showMainSite(s);
+};
+
+// ── AUTH TABS ─────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>{
+    t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register'));
+  });
+  document.getElementById('login-form').classList.toggle('active', tab==='login');
+  document.getElementById('register-form').classList.toggle('active', tab==='register');
+}
+
+function doRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass = document.getElementById('reg-pass').value;
+  const msg = document.getElementById('reg-msg');
+  if (!name || !email || !pass) { msg.textContent = 'Please fill all fields.'; msg.className='auth-msg'; return; }
+  if (pass.length < 6) { msg.textContent = 'Password must be at least 6 characters.'; msg.className='auth-msg'; return; }
+  const users = getUsers();
+  if (users[email]) { msg.textContent = 'Email already registered. Please log in.'; msg.className='auth-msg'; return; }
+  users[email] = { name, pass };
+  saveUsers(users);
+  msg.textContent = 'Account created! Logging you in…'; msg.className='auth-msg success';
+  setTimeout(() => { setSession(email); showMainSite(email); }, 800);
+}
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+  const msg = document.getElementById('login-msg');
+  if (!email || !pass) { msg.textContent = 'Please enter email and password.'; msg.className='auth-msg'; return; }
+  const users = getUsers();
+  if (!users[email]) { msg.textContent = 'No account found. Please register.'; msg.className='auth-msg'; return; }
+  if (users[email].pass !== pass) { msg.textContent = 'Incorrect password.'; msg.className='auth-msg'; return; }
+  setSession(email);
+  showMainSite(email);
+}
+
+function showMainSite(email) {
+  document.getElementById('auth-overlay').style.display = 'none';
+  document.getElementById('main-site').style.display = 'block';
+  const users = getUsers();
+  const name = (users[email] && users[email].name) ? users[email].name.split(' ')[0] : email;
+  document.getElementById('user-greeting').textContent = `Hey, ${name}`;
+  currentUserEmail = email;
+}
+
+let currentUserEmail = '';
+function doLogout() {
+  clearSession();
+  document.getElementById('main-site').style.display = 'none';
+  document.getElementById('auth-overlay').style.display = 'flex';
+}
+
+// ── SLIDER ────────────────────────────────────────────
+let current = 0;
+const total = 4;
+function goSlide(n) {
+  current = n;
+  document.getElementById('slides').style.transform = `translateX(-${current*100}%)`;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===current));
+}
+function nextSlide() { goSlide((current+1)%total); }
+function prevSlide() { goSlide((current-1+total)%total); }
+setInterval(nextSlide, 4000);
+
+// ── SIZE ──────────────────────────────────────────────
+function selectSize(btn) {
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('order-size').value = btn.textContent;
+}
+
+// ── ORDER MODAL ───────────────────────────────────────
+function openOrderModal() {
+  document.getElementById('order-modal').classList.add('open');
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('order-form-section').style.display = 'block';
+  document.getElementById('modal-msg').textContent = '';
+}
+function closeOrderModal() { document.getElementById('order-modal').classList.remove('open'); }
+
+async function placeOrder() {
+  const name = document.getElementById('order-name').value.trim();
+  const phone = document.getElementById('order-phone').value.trim();
+  const address = document.getElementById('order-address').value.trim();
+  const size = document.getElementById('order-size').value;
+  const msg = document.getElementById('modal-msg');
+
+  if (!name || !phone || !address) { msg.textContent = 'Please fill all fields.'; return; }
+
+  msg.textContent = 'Sending order…';
+
+  // EmailJS — sends to bhadra2100@gmail.com
+  // Uses mailto fallback since EmailJS requires signup
+  const subject = encodeURIComponent(`🚨 NEW ORDER — Portugal Jersey | ${name}`);
+  const body = encodeURIComponent(
+    `NEW ORDER RECEIVED!\n\n` +
+    `Product: Portugal Home Kit (Jersey + Shorts)\n` +
+    `Size: ${size}\n` +
+    `Price: ₹2,499\n\n` +
+    `--- CUSTOMER DETAILS ---\n` +
+    `Name: ${name}\n` +
+    `Phone: ${phone}\n` +
+    `Account Email: ${currentUserEmail}\n` +
+    `Delivery Address:\n${address}\n\n` +
+    `Order Time: ${new Date().toLocaleString()}`
+  );
+
+  // Open mail client with pre-filled order
+  window.open(`mailto:bhadra2100@gmail.com?subject=${subject}&body=${body}`, '_blank');
+
+  // Show success
+  setTimeout(() => {
+    document.getElementById('order-form-section').style.display = 'none';
+    document.getElementById('success-screen').style.display = 'flex';
+  }, 600);
+}
+</script>
+</body>
+</html>
